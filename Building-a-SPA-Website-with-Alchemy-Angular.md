@@ -7,9 +7,7 @@ is a huge success and ubiquitous.
 
 ### Alchemy CMS
 
-[Alchemy](https://github.com/AlchemyCMS/alchemy_cms)
-
-Alchemy is a content management framework written in Ruby On Rails and is used   
+[Alchemy](https://github.com/AlchemyCMS/alchemy_cms) is a content management framework written in Ruby On Rails and is used   
 by hundrets of websites around the globe. It gives you, the developer, the power   
 to build your customer exactly the cms they need.
 

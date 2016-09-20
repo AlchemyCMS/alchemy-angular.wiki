@@ -178,6 +178,139 @@ App.directive 'alchemyElement', ['$sce', ($sce) ->
 ]
 ```
 
+So, wait. What happens here? Angular does not really support using dynamic templates from current scope. So we need to use this ```ng-include``` trick to make dynamic template support work.
+
+What we are basically doing here is to get the current element's name and include the template into the template wrapper.
+
+Ok, and how do we use this directive and how does it get the data?
+
+### Controller, Service and Routes
+
+First of all we need a controller, that uses a service to load the data from Alchemy's JSON API.
+
+**The Pages Controller**
+
+The controller simply takes the params provided by the router and fetches the data via the AlchemyPage service from the Alchemy JSON API.
+
+The controller also sets some values on the ```$scope``` and ```$rootScope```. If a Google Analytics tracker is present it also tracks the page hit.
+
+```
+App.controller('AlchemyPagesController',
+  ['$rootScope', '$scope', '$routeParams', 'AlchemyPage',
+   ($rootScope, $scope, $routeParams, AlchemyPage) ->
+
+    # Track a google analytics page hit
+    trackGAPageHit = (url, title) ->
+      window.ga 'send',
+        'hitType': 'pageview',
+        'page': url,
+        'title': title
+
+    # Load the page via service
+    #
+    request = AlchemyPage.load($routeParams)
+
+    # Sets these values on success:
+    #
+    # $rootScope.title
+    # $rootScope.metaKeywords
+    # $rootScope.metaDescription
+    # $scope.elements
+    # $scope.cells
+    # $scope.pageLayout
+    #
+    request.success (response) ->
+      # if google analytics object is present we track the page hit
+      if window.ga?
+        trackGAPageHit("/#{$routeParams.page}", response.title)
+      $rootScope.title = response.title
+      $rootScope.metaKeywords = response.meta_keywords
+      $rootScope.metaDescription = response.meta_description
+      $scope.elements = response.elements
+      $scope.cells = response.cells
+      $scope.pageLayout = response.page_layout
+      return
+
+    return
+  ]
+)
+```
+**The Page service**
+
+```
+App.service 'AlchemyPage', ['$http', ($http) ->
+
+  url_for = (params) ->
+    if params.id
+      # To make this work in Alchemy preview frame we need to load the page from id
+      "/api/admin/pages/#{params.id}.json"
+    else if params.page
+      # The url from page param
+      "/api/pages/#{params.page}.json"
+    else
+      throw new Error("No params to load page from found! You need to provide an object with either `id` or `page` attribute.")
+
+  # Loads the page from Alchemy's JSON API via given params and returns a promise
+  #
+  @load = (params) ->
+    $http.get url_for(params)
+
+  return
+]
+```
+**And the router:**
+
+```
+App.config ['$routeProvider', '$locationProvider', ($routeProvider, $locationProvider) ->
+  $locationProvider.html5Mode(true)
+
+  $routeProvider
+    # Route for displaying this page in Alchemy page preview
+    .when '/admin/pages/:id',
+      controller: 'AlchemyPagesController'
+      templateUrl: 'alchemy/page.html'
+    # Route for displaying page
+    .when '/:page*',
+      controller: 'AlchemyPagesController'
+      templateUrl: 'alchemy/page.html'
+    # Route not found -> 404
+    .otherwise
+      templateUrl: '/404.html'
+
+  return
+]
+```
+
+Now we need to wire everything together.
+
+### Connecting the dots
+
+In your ```application.html.erb``` template you only need to use the ```ng-view``` directive on a container div and the everything else is handled for you.
+
+```
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <base href="/">
+    <meta name="fragment" content="!">
+    <%= stylesheet_link_tag :application, media: 'all' %>
+    <%= javascript_include_tag :application %>
+  </head>
+  <body>
+    <div ng-view class="container"></div>
+    <footer>
+      <%= render_navigation %>
+    </footer>
+  </body>
+</html>
+```
+Pretty straight forward. We can even use the navigation renderer from Alchemy, because Angular catches the requests and loads the content we need from our API.
+
+**That's it! A nice one page webpage managed through a CMS!**
+
+
+
 
 
 

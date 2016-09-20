@@ -1,4 +1,4 @@
-This article will show you how to use the [alchemy-angular gemAngular](https://github.com/AlchemyCMS/alchemy-angular) with AngularJS to build a one page web site.
+This article will show you how to use the [alchemy-angular gem](https://github.com/AlchemyCMS/alchemy-angular) with AngularJS to build a one page web site.
 
 ### AngularJS
 

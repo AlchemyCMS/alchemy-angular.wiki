@@ -32,7 +32,7 @@ gem 'bower-rails', group: 'development'
 ...
 ```
 * Note: Since we are want to use the new ```/api``` namespaced JSON API urls   
-from Alchemy we need to specify the branch the ```master``` branch in the ```Gemfile```
+from Alchemy we need to specify the ```master``` branch in the ```Gemfile```
 
 Also we add the ```alchemy-angular``` gem, that provides directives, controllers   
 and routes for a seamless Alchemy integration.

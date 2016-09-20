@@ -1,1 +1,184 @@
-Welcome to the alchemy-angular wiki!
+This article will show you how to use the [alchemy-angular gemAngular](https://github.com/AlchemyCMS/alchemy-angular) with AngularJS to build a one page web site.
+
+### AngularJS
+
+[Angular](https://angularjs.org/) doesn't need an introduction anymore. Google's frontend JS framework  
+is a huge success and ubiquitous. 
+
+### Alchemy CMS
+
+[Alchemy](https://github.com/AlchemyCMS/alchemy_cms)
+
+Alchemy is a content management framework written in Ruby On Rails and is used   
+by hundrets of websites around the globe. It gives you, the developer, the power   
+to build your customer exactly the cms they need.
+
+Never tried it? [Try it!](http://alchemy-cms.com/demo)
+
+**Let's Go!**
+
+### First install Alchemy CMS and build your app:
+
+```
+$ gem install alchemy_cms --pre  
+$ alchemy new angular-demo  
+```
+
+We are using ```bower-rails``` to handle frontend js dependencies. Add it to your ```Gemfile```:
+```
+# Gemfile
+...
+gem 'alchemy_cms', github: 'magiclabs/alchemy_cms', branch: 'master'
+gem 'alchemy-angular', github: 'magiclabs/alchemy-angular', branch: 'master'
+gem 'bower-rails', group: 'development'
+...
+```
+* Note: Since we are want to use the new ```/api``` namespaced JSON API urls   
+from Alchemy we need to specify the branch the ```master``` branch in the ```Gemfile```
+
+Also we add the ```alchemy-angular``` gem, that provides directives, controllers   
+and routes for a seamless Alchemy integration.
+
+**Don't forget to install the dependencies with bundler:**
+
+```$ bundle install```
+
+Now let's add Angular and some useful modules into your ```Bowerfile```:
+
+```
+# Bowerfile
+asset 'angular'
+asset 'angular-route'
+asset 'angular-animate'
+asset 'angular-sanitize'
+asset 'underscore'
+```
+
+And install them with:
+
+```$ bin/rake bower:install```
+
+*  Notice how bower-rails installs all dependencies into   
+```vendor/assets/bower_components```. It is highly recommended to  
+add these to your git repository. Rails will then kindly compile   
+them into the asset pipeline for you. Great! 
+
+### Define some elements and page layouts
+
+We need to define some elements and page layouts in Alchemy in order to   
+manage some content. ( If you are not familiar with page layouts and elements, I  
+highly recommend to [read the Guideline](http://guides.alchemy-cms.com/edge/page_layouts.html) ).
+
+Let's keep it short and simple. An article element and one basic page layout   
+is enough for the purpose of this demo.
+
+In your ```config/alchemy/elements.yml``` file add:
+
+```
+# config/alchemy/elements.yml
+- name: article
+  contents:
+  - name: headline
+    type: EssenceText
+  - name: color
+    type: EssenceSelect
+    default: black
+  - name: logo
+    type: EssencePicture
+  - name: text
+    type: EssenceRichtext
+```
+And in your config/alchemy/page_layouts.yml file:
+
+```
+# config/alchemy/page_layouts.yml
+- name: standard
+  elements: [article]
+```
+Like I said, short and simple.
+
+### Views
+
+Use Alchemy's view generator for elements and page layouts.
+
+```
+$ bin/rails g alchemy:page_layouts --skip
+$ bin/rails g alchemy:elements --skip
+```
+
+But, since we don't render the views via Rails, we can savely remove the   
+generated element views and add some Angular templates instead.
+
+```$ rm app/views/alchemy/elements/_article_view.html.erb```
+
+As we use the ```angular-rails-templates``` gem, we put the Angular templates into           ```app/assets/javascripts/angular/templates``` inside an ```alchemy/elements``` folder.
+
+The template file itself is named like the element. (You see, we follow   
+common Alchemy naming patterns here. Naming over configuration)
+
+**So, the full path to our template is:**
+
+```
+app/assets/javascripts/angular/templates/alchemy/elements/article.html
+```
+
+and that's how it looks like:
+
+```
+<article class="{{ingredient('color').value}}">
+  <h1 ng-if="ingredient_present('headline')">{{ingredient('headline').value}}</h1>
+  <img ng-if="ingredient_present('logo')" ng-src="{{ingredient('logo').value}}" class="logo">
+  <div ng-bind-html="ingredient('text').value" class="text"></div>
+</article>
+```
+
+You see we already use a function called ingredient in the views.   
+Also we use a useful helper function to check, if the Angular   
+should render the dom element or not.
+
+Where does it all come from? It is provided by the   
+alchemyElement directive from the ```alchemy-angular``` gem.
+
+```
+# app/assets/javascripts/alchemy-angular/directives/alchemy_element.js.coffee
+App.directive 'alchemyElement', ['$sce', ($sce) ->
+  {
+    restrict: 'E'
+    $scope: {
+      element: "="
+    }
+    replace: true
+    link: (scope, element, attrs) ->
+
+      # Every element has its very own template.
+      # The elements are placed at your angular template path
+      # with 'alchemy/elements' prefix
+      scope.elementTemplate = "alchemy/elements/#{scope.element.name}.html"
+
+      # The ingredients of current element
+      scope.ingredients = scope.element.ingredients
+
+      # Returns all ingredients with given haven
+      scope.ingredients_with_name = (name) ->
+        _.where(scope.ingredients, {name: name})
+
+      # Returns the ingredient value of given name
+      scope.ingredient = (name) ->
+        _.findWhere(scope.ingredients, {name: name})
+
+      # Checks if the ingredient with given name is not null or empty
+      scope.ingredient_present = (name) ->
+        ingredient = scope.ingredient(name)
+        return false unless ingredient
+        ingredient.value && ingredient.value != ''
+
+      return
+    template: '<div ng-include="elementTemplate"></div>'
+  }
+]
+```
+
+
+
+
+

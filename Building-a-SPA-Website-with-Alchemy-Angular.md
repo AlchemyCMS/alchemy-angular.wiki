@@ -104,9 +104,8 @@ $ bin/rails g alchemy:page_layouts --skip
 $ bin/rails g alchemy:elements --skip
 ```
 
-But, since we are not going to render the views via Rails,   
-we can safely remove the generated element views and add   
-some Angular templates instead.
+But, since we are not going to render the views via Rails, we can safely remove   
+the generated element views and add some Angular templates instead.
 
 ```$ rm app/views/alchemy/elements/_article_view.html.erb```
 

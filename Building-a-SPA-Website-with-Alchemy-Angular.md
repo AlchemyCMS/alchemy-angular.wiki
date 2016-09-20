@@ -176,6 +176,9 @@ App.directive 'alchemyElement', ['$sce', ($sce) ->
 ]
 ```
 
+* Note: You should only need to pass in ```$sce``` for **Strict Contextual Escaping**      
+if you are using AngularJS < v.1.2
+
 So, wait. What happens here? Angular does not really support using dynamic templates from current scope. So we need to use this ```ng-include``` trick to make dynamic template support work.
 
 What we are basically doing here is to get the current element's name and include the template into the template wrapper.

@@ -120,7 +120,7 @@ common Alchemy naming patterns here. Naming over configuration)
 app/assets/javascripts/angular/templates/alchemy/elements/article.html
 ```
 
-and that's how it looks like:
+and here is how it looks like:
 
 ```
 <article class="{{ingredient('color').value}}">
@@ -131,8 +131,8 @@ and that's how it looks like:
 ```
 
 You see we already use a function called ingredient in the views.   
-Also we use a useful helper function to check, if the Angular   
-should render the dom element or not.
+Also we use a useful helper function to check to see if the Angular   
+should render the ```dom``` element or not.
 
 Where does it all come from? It is provided by the   
 alchemyElement directive from the ```alchemy-angular``` gem.

@@ -7,8 +7,7 @@ is a huge success and ubiquitous.
 
 ### Alchemy CMS
 
-[Alchemy](https://github.com/AlchemyCMS/alchemy_cms) is a content management framework written in Ruby On Rails and is used   
-by hundrets of websites around the globe. It gives you, the developer, the power   
+[Alchemy](https://github.com/AlchemyCMS/alchemy_cms) is a content management framework written in Ruby On Rails   and is used by hundreds of websites around the globe. It gives you, the developer, the power     
 to build your customer exactly the cms they need.
 
 Never tried it? [Try it!](http://alchemy-cms.com/demo)
@@ -31,7 +30,7 @@ gem 'alchemy-angular', github: 'magiclabs/alchemy-angular', branch: 'master'
 gem 'bower-rails', group: 'development'
 ...
 ```
-* Note: Since we are want to use the new ```/api``` namespaced JSON API urls   
+* Note: Since we want to use the new ```/api``` namespaced JSON API urls   
 from Alchemy we need to specify the ```master``` branch in the ```Gemfile```
 
 Also we add the ```alchemy-angular``` gem, that provides directives, controllers   

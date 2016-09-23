@@ -155,7 +155,7 @@ App.directive 'alchemyElement', ['$sce', ($sce) ->
       # The ingredients of current element
       scope.ingredients = scope.element.ingredients
 
-      # Returns all ingredients with given haven
+      # Returns all ingredients with given name
       scope.ingredients_with_name = (name) ->
         _.where(scope.ingredients, {name: name})
 
